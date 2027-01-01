@@ -17,17 +17,21 @@ set -euo pipefail
 
 REPO="${1:?usage: $0 <owner/repo> <pull request number>}"
 PR="${2:?usage: $0 <owner/repo> <pull request number>}"
+# CLA_SIGNATURES_REPOSITORY names the repository whose cla-signatures branch
+# holds the signatures. A fork has no such branch, and its authors signed
+# upstream, so its workflows point this at upstream.
+SIGNATURES_REPO="${CLA_SIGNATURES_REPOSITORY:-$REPO}"
 
 # No file yet means nobody has signed. Any other failure to read it stops the
 # check, because a check that cannot read the list must not pass.
 err=$(mktemp)
 trap 'rm -f "$err"' EXIT
-if ! signed_json=$(gh api "repos/$REPO/contents/signatures/cla.json?ref=cla-signatures" --jq .content 2>"$err"); then
+if ! signed_json=$(gh api "repos/$SIGNATURES_REPO/contents/signatures/cla.json?ref=cla-signatures" --jq .content 2>"$err"); then
 	if grep -q "Not Found" "$err"; then
 		signed_json=""
 	else
 		cat "$err" >&2
-		echo "::error::could not read signatures/cla.json on the branch cla-signatures"
+		echo "::error::could not read signatures/cla.json on the branch cla-signatures of $SIGNATURES_REPO"
 		exit 1
 	fi
 fi
