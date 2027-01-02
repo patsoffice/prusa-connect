@@ -108,6 +108,8 @@ jobs:
       env:
         GH_TOKEN: ${{ github.token }}
         PR: ${{ github.event.pull_request.number }}
+        # The signatures live upstream, which a fork does not copy.
+        CLA_SIGNATURES_REPOSITORY: prusa3d/prusa-connect
       run: bash scripts/check-cla-signed.sh "$GITHUB_REPOSITORY" "$PR"
 
     # The log names the areas of every changed path, so a run says why each

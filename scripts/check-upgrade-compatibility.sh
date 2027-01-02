@@ -8,7 +8,9 @@
 # binary reports upgrade metadata.
 set -euo pipefail
 
-repository="${GITHUB_REPOSITORY:-prusa3d/prusa-connect}"
+# UPGRADE_COMPAT_REPOSITORY names the repository whose releases are read. A fork
+# publishes no releases of its own, so its workflow points this at upstream.
+repository="${UPGRADE_COMPAT_REPOSITORY:-${GITHUB_REPOSITORY:-prusa3d/prusa-connect}}"
 binary_name="${UPGRADE_BINARY_NAME:-prusa_connect_amd64}"
 mode="${1:-}"
 head_binary="${HEAD_BINARY:-}"
